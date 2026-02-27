@@ -1,9 +1,12 @@
 "use server";
 
+import { signIn } from "@/lib/auth/auth"
+
 import { prisma } from "@/lib/db/prisma";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { redirect } from "next/navigation";
+import {AuthError} from "next-auth";
 
 // the input DTO contract
 const RegisterSchema = z.object({
@@ -59,4 +62,31 @@ export async function regiseterAction(
     // Note: redirect() throws an internal error to stop execution,
     // so it MUST be outside the try/catch block.
     redirect("/login");
+}
+
+
+export async function loginAction(
+    prevState: ActionState,
+    formData: FormData
+): Promise<ActionState> {
+    try {
+        await signIn("credentials", {
+            email: formData.get("email"),
+            password: formData.get("password"),
+            redirectTo: "/",
+        });
+
+        return { success: true };
+    } catch (error) {
+        if (error instanceof AuthError) {
+            switch (error.type) {
+                case "CredentialsSignin":
+                    return { error: "Invalid email or password" };
+                default:
+                    return { error: "Authentication error" };
+            }
+        }
+
+        throw error; // don't swallow real system errors
+    }
 }
