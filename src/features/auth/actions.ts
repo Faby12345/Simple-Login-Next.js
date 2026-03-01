@@ -1,6 +1,6 @@
 "use server";
 
-import { signIn } from "@/lib/auth/auth"
+import { signIn , signOut} from "@/lib/auth/auth"
 
 import { prisma } from "@/lib/db/prisma";
 import bcrypt from "bcryptjs";
@@ -89,4 +89,16 @@ export async function loginAction(
 
         throw error; // don't swallow real system errors
     }
+}
+
+export async function logoutAction() {
+    try {
+        await signOut({redirect: false});
+
+    }
+    catch (error) {
+        console.error("Error during logout:", error);
+        return {error: "An error occurred during logout"};
+    }
+    redirect("/login");
 }

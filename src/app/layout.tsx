@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import {ProfilePage} from "@/features/auth/components/ProfilePage";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,6 +28,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+      <nav>
+          {/* This is a Server Component rendered on the server */}
+          <ProfilePage/>
+      </nav>
         {children}
       </body>
     </html>
